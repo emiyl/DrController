@@ -1,0 +1,41 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "desktop",
+      "displayName": "DrController desktop",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/desktop"
+    },
+    {
+      "name": "switch1",
+      "displayName": "DrController Nintendo Switch",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/switch1",
+      "toolchainFile": "/opt/devkitpro/cmake/Switch.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "switch2",
+      "displayName": "DrController Nintendo Switch 2",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/switch2",
+      "toolchainFile": "/opt/devkitpro/libounce/cmake/Switch2.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {"name": "desktop", "configurePreset": "desktop"},
+    {"name": "switch1", "configurePreset": "switch1"},
+    {"name": "switch2", "configurePreset": "switch2"}
+  ]
+}

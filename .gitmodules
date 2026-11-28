@@ -1,0 +1,6 @@
+[submodule "dependencies/sdp-player"]
+	path = dependencies/sdp-player
+	url = https://github.com/emiyl/sdp-player
+[submodule "dependencies/DSU-Touch"]
+	path = dependencies/DSU-Touch
+	url = https://github.com/emiyl/DSU
