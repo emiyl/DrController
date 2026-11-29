@@ -151,7 +151,7 @@ void drcontroller_app_update_input(DrControllerApp *app,
 {
     SDL_GameControllerUpdate();
     memset(state, 0, sizeof(*state));
-    state->connected = app->controller != NULL;
+    state->connected = true;
     if (app->controller) {
         if (SDL_GameControllerGetButton(app->controller,
                 SDL_CONTROLLER_BUTTON_DPAD_LEFT))

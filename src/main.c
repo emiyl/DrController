@@ -143,6 +143,7 @@ int main(void)
     Media media = {0};
     Profile profile = {0};
     AVPacket *packet = av_packet_alloc();
+    bool stream_started = false;
     if (network_open(&network, stream_sdp_path()) != 0 ||
         !packet ||
         profile_init(&profile, NULL) != 0 ||
@@ -154,15 +155,14 @@ int main(void)
         fprintf(stderr, "Could not open the direct SDP RTP stream.\n");
         if (packet)
             av_packet_free(&packet);
-        drcontroller_app_stop_network(app);
-        dsu_server_close(&server);
-        drcontroller_app_destroy(app);
-        return 1;
+        packet = NULL;
+    } else {
+        media.profile = &profile;
+        media.video_callback = video_callback;
+        media.video_userdata = app;
+        stream_started = true;
+        fprintf(stderr, "DrController: direct SDP RTP player started\n");
     }
-    media.profile = &profile;
-    media.video_callback = video_callback;
-    media.video_userdata = app;
-    fprintf(stderr, "DrController: direct SDP RTP player started\n");
 #else
     SdpPlayerOptions options = {
         .process_video = 1,
@@ -187,16 +187,18 @@ int main(void)
         dsu_server_broadcast(&server, &controller);
         dsu_server_expire_clients(&server);
 #ifndef __SWITCH__
-        for (int i = 0; i < 4; ++i) {
-            av_packet_unref(packet);
-            if (!network_pop_packet(&network, packet))
-                break;
-            enum AVMediaType type = AVMEDIA_TYPE_UNKNOWN;
-            if (packet->stream_index == network.video_index)
-                type = AVMEDIA_TYPE_VIDEO;
-            else if (packet->stream_index == network.audio_index)
-                type = AVMEDIA_TYPE_AUDIO;
-            media_decode_packet(&media, packet, type, &profile);
+        if (stream_started) {
+            for (int i = 0; i < 4; ++i) {
+                av_packet_unref(packet);
+                if (!network_pop_packet(&network, packet))
+                    break;
+                enum AVMediaType type = AVMEDIA_TYPE_UNKNOWN;
+                if (packet->stream_index == network.video_index)
+                    type = AVMEDIA_TYPE_VIDEO;
+                else if (packet->stream_index == network.audio_index)
+                    type = AVMEDIA_TYPE_AUDIO;
+                media_decode_packet(&media, packet, type, &profile);
+            }
         }
 #else
         if (player) {
@@ -216,11 +218,14 @@ int main(void)
     if (player)
         sdp_player_close(player);
 #else
-    av_packet_free(&packet);
-    network_stop(&network);
-    media_shutdown(&media);
-    network_close(&network);
-    profile_finish(&profile);
+    if (packet)
+        av_packet_free(&packet);
+    if (stream_started) {
+        network_stop(&network);
+        media_shutdown(&media);
+        network_close(&network);
+        profile_finish(&profile);
+    }
 #endif
     dsu_server_close(&server);
     drcontroller_app_stop_network(app);
