@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(DrController LANGUAGES C)
 
-add_subdirectory(dependencies/DSU-Touch/dsu)
+add_subdirectory(dependencies/DSU/dsu)
 add_subdirectory(dependencies/sdp-player)
 
 if(NINTENDO_SWITCH)
@@ -22,7 +22,7 @@ if(NINTENDO_SWITCH)
         DRCONTROLLER_PLATFORM_NAME="${DRCONTROLLER_PLATFORM_NAME}")
     target_include_directories(${DRCONTROLLER_TARGET} PRIVATE
         src
-        dependencies/DSU-Touch/dsu/include
+        dependencies/DSU/dsu/include
         dependencies/sdp-player/include
     )
     if(NINTENDO_SWITCH2)
@@ -55,7 +55,7 @@ else()
     )
     target_include_directories(dr-controller PRIVATE
         src
-        dependencies/DSU-Touch/dsu/include
+        dependencies/DSU/dsu/include
         dependencies/sdp-player/include
     )
     target_compile_options(dr-controller PRIVATE -Wall -Wextra -Werror)
